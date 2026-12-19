@@ -19,14 +19,27 @@ public interface StorageService {
     /** Tamaño máximo de un video (el mismo límite de subida que tienen las fotos). */
     long MAX_VIDEO_BYTES = 15L * 1024 * 1024;
 
+    /** Los videos de trabajos son más largos que los de una prenda. */
+    long MAX_WORK_VIDEO_BYTES = 40L * 1024 * 1024;
+
+    /** Como {@link #uploadVideo(MultipartFile, String)}, con otro tamaño máximo. */
+    default String uploadVideo(MultipartFile file, String path, long maxBytes) {
+        validateVideo(file, maxBytes);
+        return uploadVideo(file, path);
+    }
+
     /** Revisa que sea un MP4 de tamaño permitido; lanza un mensaje claro si no. */
     static void checkVideo(String contentType, String name, long size, byte[] head) {
+        checkVideo(contentType, name, size, head, MAX_VIDEO_BYTES);
+    }
+
+    static void checkVideo(String contentType, String name, long size, byte[] head, long maxBytes) {
         if (size <= 0) {
             throw new IllegalArgumentException("El video está vacío");
         }
-        if (size > MAX_VIDEO_BYTES) {
+        if (size > maxBytes) {
             throw new IllegalArgumentException("El video pesa " + (size / 1024 / 1024)
-                    + " MB y el máximo es " + (MAX_VIDEO_BYTES / 1024 / 1024) + " MB");
+                    + " MB y el máximo es " + (maxBytes / 1024 / 1024) + " MB");
         }
         boolean mp4Name = name != null && name.toLowerCase(java.util.Locale.ROOT).endsWith(".mp4");
         boolean mp4Type = "video/mp4".equalsIgnoreCase(contentType);
@@ -40,6 +53,10 @@ public interface StorageService {
 
     /** Revisa un video antes de guardar nada (para avisar bien en el formulario); no sube nada. */
     default void validateVideo(MultipartFile file) {
+        validateVideo(file, MAX_VIDEO_BYTES);
+    }
+
+    default void validateVideo(MultipartFile file, long maxBytes) {
         if (file == null || file.isEmpty()) {
             return;
         }
@@ -51,7 +68,7 @@ public interface StorageService {
             throw new IllegalArgumentException("No se pudo leer el video");
         }
         checkVideo(file.getContentType(), file.getOriginalFilename(), file.getSize(),
-                java.util.Arrays.copyOf(head, read));
+                java.util.Arrays.copyOf(head, read), maxBytes);
     }
 
     /** ¿Responde Supabase Storage con la clave configurada? No lanza excepciones (máx. ~3 s). */

@@ -52,6 +52,11 @@
                 <span class="sidebar-item-icon"><i data-lucide="handshake"></i></span>
                 <span class="sidebar-item-label" th:text="#{menu.collaborations}"></span>
             </a>
+            <a th:href="@{/admin/videos}" class="sidebar-item"
+                th:classappend="${activeMenu == 'videos'} ? ' is-active' : ''" th:title="#{menu.videos}">
+                <span class="sidebar-item-icon"><i data-lucide="video"></i></span>
+                <span class="sidebar-item-label" th:text="#{menu.videos}"></span>
+            </a>
             <a th:href="@{/admin/collections}" class="sidebar-item"
                 th:classappend="${activeMenu == 'collections'} ? ' is-active' : ''" th:title="#{menu.collections}">
                 <span class="sidebar-item-icon"><i data-lucide="shopping-bag"></i></span>

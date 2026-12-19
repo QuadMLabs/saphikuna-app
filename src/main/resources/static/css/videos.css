@@ -1,0 +1,12 @@
+/* Videos de trabajos */
+.video-upload { max-width: 560px; margin-bottom: 24px; }
+.video-upload .general-card-body { display: flex; flex-direction: column; gap: 8px; }
+.video-upload .primary-button { align-self: flex-start; }
+
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.video-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.video-item video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #000; }
+.video-item h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.video-badge { align-self: flex-start; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: #eee; color: #555; }
+.video-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.video-toggle { padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #222; cursor: pointer; }

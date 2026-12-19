@@ -112,17 +112,23 @@ public class StorageServiceImpl implements StorageService {
                 }
         }
 
-        /** Un solo video a la vez: se lee entero en memoria (hasta 15 MB) y el servidor gratis tiene poca. */
+        /** Un solo video a la vez: el servidor gratis tiene poca memoria y poco ancho de subida. */
         private final java.util.concurrent.Semaphore videoSlot = new java.util.concurrent.Semaphore(1, true);
 
         @Override
         public String uploadVideo(MultipartFile file, String path) {
+                return uploadVideo(file, path, MAX_VIDEO_BYTES);
+        }
+
+        @Override
+        public String uploadVideo(MultipartFile file, String path, long maxVideoBytes) {
                 if (file == null || file.isEmpty()) {
                         throw new IllegalArgumentException("El video está vacío");
                 }
                 if (path == null || path.isBlank()) {
                         throw new IllegalArgumentException("La ruta del archivo es obligatoria");
                 }
+                validateVideo(file, maxVideoBytes);
                 try {
                         videoSlot.acquire();
                 } catch (InterruptedException e) {
@@ -130,21 +136,18 @@ public class StorageServiceImpl implements StorageService {
                         throw new IllegalStateException("Se interrumpió la subida del video", e);
                 }
                 try {
-                        byte[] bytes = file.getBytes();
-                        StorageService.checkVideo(file.getContentType(), file.getOriginalFilename(), bytes.length, bytes);
+                        // Se envía desde el archivo temporal, sin cargarlo entero en memoria
                         restClient.post()
                                         .uri(objectUrl(path))
                                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceKey)
                                         .header("apikey", serviceKey)
                                         .header(HttpHeaders.CONTENT_TYPE, "video/mp4")
                                         .header(HttpHeaders.CACHE_CONTROL, "max-age=31536000")
-                                        .body(bytes)
+                                        .body(file.getResource())
                                         .retrieve()
                                         .toBodilessEntity();
-                        log.info("Video {} subido: {} KB", path, bytes.length / 1024);
+                        log.info("Video {} subido: {} KB", path, file.getSize() / 1024);
                         return getPublicUrl(path);
-                } catch (IOException e) {
-                        throw new IllegalStateException("No fue posible leer el video", e);
                 } finally {
                         videoSlot.release();
                 }
